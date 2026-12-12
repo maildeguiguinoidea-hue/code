@@ -57,6 +57,17 @@
 		log('blocked script:', why)
 	}
 
+	document.addEventListener(
+		'beforescriptexecute',
+		(e) => {
+			if (isBad(e.target)) {
+				e.preventDefault()
+				kill(e.target)
+			}
+		},
+		true,
+	)
+
 	new MutationObserver((muts) => {
 		for (const m of muts)
 			for (const n of m.addedNodes) {
@@ -269,6 +280,16 @@
 				log('parse error in', name, e)
 			}
 		}
+		log(
+			'scanned',
+			fetched.length + inline.length,
+			'scripts; gated:',
+			gated.join(', ') || 'none',
+			'; empty downloads:',
+			empty.join(', ') || 'none',
+			'; set:',
+			set,
+		)
 		if (gated.length && !set)
 			warn(
 				`Start/Download check not found on ${location.pathname} (gated: ${gated.join(', ')}; empty: ${empty.join(', ') || 'none'}).`,
