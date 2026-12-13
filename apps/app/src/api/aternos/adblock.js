@@ -30,7 +30,10 @@
 		/castlereach\.com/i,
 		/anonymised\.io/i,
 		/geoedge\.be/i,
+		/applixir\.com/i, // rewarded video ad before Start
 	]
+	/** Aternos's rewarded-ad config: with it null, Start skips the "watch this advertisement" step. */
+	const REWARDED_DECL = /(\b(?:const|let|var)\s+REWARDED\s*=\s*)[^;\n]+/
 	const BLOCK_TEXT = [
 		/\(\(\)=>\{\}\)\.constructor\(/, // the while(true) freeze script
 		/cache_is_blocking_ads/, // anti-adblock hook
@@ -49,7 +52,13 @@
 
 	function kill(s) {
 		const why = isBad(s)
-		if (!why) return
+		if (!why) {
+			if (!s.src && REWARDED_DECL.test(s.textContent)) {
+				s.textContent = s.textContent.replace(REWARDED_DECL, '$1null')
+				log('disabled rewarded ad before Start')
+			}
+			return
+		}
 		s.type = 'javascript/blocked'
 		s.removeAttribute('src')
 		s.textContent = ''
